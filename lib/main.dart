@@ -1,3 +1,4 @@
+import 'dart:convert'; 
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 
@@ -19,18 +20,18 @@ class HttpGetDemo extends StatefulWidget {
 }
 
 class _HttpGetDemoState extends State<HttpGetDemo> {
-  String _response = 'Press the button to fetch data';
+  dynamic _parsedResponse; // Store parsed response
 
   Future<void> _fetchData() async {
     final url = Uri.parse('https://proj-latest.onrender.com/users');
     try {
       final res = await http.get(url);
       setState(() {
-        _response = res.body;
+        _parsedResponse = json.decode(res.body); // Parse JSON
       });
     } catch (e) {
       setState(() {
-        _response = 'Error: $e';
+        _parsedResponse = 'Error: $e';
       });
     }
   }
@@ -50,7 +51,12 @@ class _HttpGetDemoState extends State<HttpGetDemo> {
             SizedBox(height: 20),
             Expanded(
               child: SingleChildScrollView(
-                child: SelectableText(_response),
+                // Parse the response as a json object and display it
+                child: SelectableText(
+                  _parsedResponse is String
+                      ? _parsedResponse
+                      : const JsonEncoder.withIndent('  ').convert(_parsedResponse),
+                ),
               ),
             ),
           ],
